@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>sync_incremental</name>
+    <description>Synchronisation incrémentale des employés MySQL vers PostgreSQL</description>
+    <extended_description>Cette transformation synchronise uniquement les employés modifiés depuis la dernière synchronisation</extended_description>
+  </info>
+  
+  <order>
+    <hop>
+      <from>Table input MySQL</from>
+      <to>Modified filter</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Modified filter</from>
+      <to>Update/Insert PostgreSQL</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  
+  <notepads>
+  </notepads>
+  
+  <step>
+    <name>Table input MySQL</name>
+    <type>TableInput</type>
+    <description>Lecture des employés depuis MySQL</description>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+      <number_of_partitions>1</number_of_partitions>
+    </partitioning>
+    <connection>mysql_connection</connection>
+    <sql>SELECT 
+  id, 
+  first_name, 
+  last_name, 
+  email, 
+  department, 
+  position, 
+  salary, 
+  hire_date, 
+  updated_at,
+  created_at
+FROM employees 
+WHERE updated_at > DATE_SUB(NOW(), INTERVAL 1 DAY)
+ORDER BY updated_at DESC</sql>
+    <limit>0</limit>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+  </step>
+  
+  <step>
+    <name>Modified filter</name>
+    <type>FilterRows</type>
+    <description>Filtre les enregistrements modifiés</description>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+      <number_of_partitions>1</number_of_partitions>
+    </partitioning>
+    <send_true_to>Update/Insert PostgreSQL</send_true_to>
+    <send_false_to/>
+    <conditions>
+      <condition>
+        <negated>N</negated>
+        <leftvalue>updated_at</leftvalue>
+        <function>=</function>
+        <rightvalue/>
+        <operator>AND</operator>
+      </condition>
+    </conditions>
+  </step>
+  
+  <step>
+    <name>Update/Insert PostgreSQL</name>
+    <type>TableOutput</type>
+    <description>Insertion ou mise à jour dans PostgreSQL</description>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+      <number_of_partitions>1</number_of_partitions>
+    </partitioning>
+    <connection>postgres_connection</connection>
+    <schema/>
+    <table>employees</table>
+    <commit>1000</commit>
+    <truncate>N</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>N</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled>
+    <partitioning_field/>
+    <partitioning_daily>N</partitioning_daily>
+    <partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field>
+    <tablename_field/>
+    <tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys>
+    <return_field/>
+    <use_upsert>Y</use_upsert>
+    <upsert_key>id</upsert_key>
+  </step>
+  
+  <connection>
+    <name>mysql_connection</name>
+    <server>${mysql_host}</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>${mysql_database}</database>
+    <port>${mysql_port}</port>
+    <username>${mysql_user}</username>
+    <password>${mysql_password}</password>
+  </connection>
+  
+  <connection>
+    <name>postgres_connection</name>
+    <server>${pg_host}</server>
+    <type>POSTGRESQL</type>
+    <access>Native</access>
+    <database>${pg_database}</database>
+    <port>${pg_port}</port>
+    <username>${pg_user}</username>
+    <password>${pg_password}</password>
+  </connection>
+  
+  <slave-step-copy-partition-distribution>
+  </slave-step-copy-partition-distribution>
+  
+  <clusterschemas>
+  </clusterschemas>
+  
+  <parameters>
+    <parameter>
+      <name>mysql_host</name>
+      <default_value>mysql</default_value>
+      <description>MySQL host</description>
+    </parameter>
+    <parameter>
+      <name>mysql_port</name>
+      <default_value>3306</default_value>
+      <description>MySQL port</description>
+    </parameter>
+    <parameter>
+      <name>mysql_user</name>
+      <default_value>root</default_value>
+      <description>MySQL user</description>
+    </parameter>
+    <parameter>
+      <name>mysql_password</name>
+      <default_value>root</default_value>
+      <description>MySQL password</description>
+    </parameter>
+    <parameter>
+      <name>mysql_database</name>
+      <default_value>employees_db</default_value>
+      <description>MySQL database</description>
+    </parameter>
+    <parameter>
+      <name>pg_host</name>
+      <default_value>postgres</default_value>
+      <description>PostgreSQL host</description>
+    </parameter>
+    <parameter>
+      <name>pg_port</name>
+      <default_value>5432</default_value>
+      <description>PostgreSQL port</description>
+    </parameter>
+    <parameter>
+      <name>pg_user</name>
+      <default_value>postgres</default_value>
+      <description>PostgreSQL user</description>
+    </parameter>
+    <parameter>
+      <name>pg_password</name>
+      <default_value>postgres</default_value>
+      <description>PostgreSQL password</description>
+    </parameter>
+    <parameter>
+      <name>pg_database</name>
+      <default_value>employees_db</default_value>
+      <description>PostgreSQL database</description>
+    </parameter>
+  </parameters>
+</transformation>
+
+

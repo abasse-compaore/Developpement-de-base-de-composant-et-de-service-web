@@ -1,0 +1,44 @@
+groups:
+  - name: employee_sync_alerts
+    interval: 30s
+    rules:
+      # Alerte si le nombre d'erreurs de synchronisation dépasse un seuil
+      - alert: HighSyncErrorRate
+        expr: rate(employee_sync_errors_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Taux d'erreur de synchronisation élevé"
+          description: "Le taux d'erreur de synchronisation est de {{ $value }} erreurs/seconde"
+
+      # Alerte si une synchronisation échoue
+      - alert: SyncFailure
+        expr: employee_sync_status == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Échec de synchronisation détecté"
+          description: "La synchronisation a échoué. Vérifiez les logs pour plus de détails."
+
+      # Alerte si le temps de synchronisation est trop long
+      - alert: SlowSync
+        expr: employee_sync_duration_seconds > 300
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Synchronisation lente détectée"
+          description: "La synchronisation prend plus de 5 minutes. Durée actuelle: {{ $value }} secondes"
+
+      # Alerte si aucune synchronisation n'a eu lieu récemment
+      - alert: NoRecentSync
+        expr: time() - employee_sync_last_run_timestamp > 3600
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Aucune synchronisation récente"
+          description: "Aucune synchronisation réussie depuis plus d'une heure"
+

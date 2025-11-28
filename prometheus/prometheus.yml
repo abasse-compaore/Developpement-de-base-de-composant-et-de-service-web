@@ -1,0 +1,25 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'employee-sync-monitor'
+
+# Configuration des règles d'alerting
+rule_files:
+  - "alert_rules.yml"
+
+# Configuration des cibles à scraper
+scrape_configs:
+  # Scraper les métriques du backend Node.js
+  - job_name: 'node-backend'
+    static_configs:
+      - targets: ['backend:3000']
+    metrics_path: '/metrics'
+    scrape_interval: 5s
+
+  # Scraper les métriques Prometheus lui-même
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+

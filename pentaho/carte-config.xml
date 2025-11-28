@@ -1,0 +1,11 @@
+<slave_config>
+  <name>carte-server</name>
+  <hostname>0.0.0.0</hostname>
+  <port>8080</port>
+  <username>admin</username>
+  <password>admin</password>
+  <master>Y</master>
+  <ssl_mode>N</ssl_mode>
+  <accept_remote_connections>Y</accept_remote_connections>
+</slave_config>
+

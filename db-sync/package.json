@@ -1,0 +1,16 @@
+{
+  "name": "db-sync",
+  "version": "1.0.0",
+  "description": "Service de synchronisation entre MySQL et PostgreSQL",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "sync": "node sync.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.6.0",
+    "pg": "^8.11.0",
+    "dotenv": "^16.0.3",
+    "node-cron": "^3.0.2"
+  }
+}

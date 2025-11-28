@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<job>
+  <name>sync_employees</name>
+  <description>Job de synchronisation planifiée des employés</description>
+  <extended_description>Ce job exécute la transformation de synchronisation incrémentale avec gestion des erreurs et logs</extended_description>
+  
+  <job_version>1.0</job_version>
+  <job_status>0</job_status>
+  
+  <directory>/</directory>
+  <parameters>
+    <pass_all_parameters>Y</pass_all_parameters>
+  </parameters>
+  
+  <entries>
+    <entry>
+      <name>START</name>
+      <description>Point de départ du job</description>
+      <type>SPECIAL</type>
+      <start>Y</start>
+      <repeat>N</repeat>
+      <schedulerType>0</schedulerType>
+      <intervalSeconds>0</intervalSeconds>
+      <intervMinutes>0</intervMinutes>
+      <intervalHours>0</intervalHours>
+      <days>0</days>
+      <weeks>0</weeks>
+      <months>0</months>
+      <weekdays>0</weekdays>
+      <minutes>0</minutes>
+      <hour>0</hour>
+      <parallel>N</parallel>
+    </entry>
+    
+    <entry>
+      <name>Sync Transformation</name>
+      <description>Exécution de la transformation de synchronisation</description>
+      <type>TRANS</type>
+      <specification_method>filename</specification_method>
+      <trans_object_id/>
+      <filename>/pentaho/transformations/sync_incremental.ktr</filename>
+      <transname>sync_incremental</transname>
+      <parameters>
+        <pass_all_parameters>Y</pass_all_parameters>
+      </parameters>
+      <params>
+      </params>
+      <logfile/>
+      <logext/>
+      <loglevel>Basic</loglevel>
+      <cluster_schema/>
+      <slave_server_name/>
+      <set_append_logfile>N</set_append_logfile>
+      <wait_for_remote>N</wait_for_remote>
+      <follow_abort_remote>N</follow_abort_remote>
+      <create_parent_folder>N</create_parent_folder>
+      <export>
+        <name>EXPORT</name>
+        <enabled>Y</enabled>
+      </export>
+      <file>
+        <name>${Internal.Job.Filename.Directory}/transformations/sync_incremental.ktr</name>
+        <type>ktr</type>
+      </file>
+    </entry>
+    
+    <entry>
+      <name>Success</name>
+      <description>Succès de la synchronisation</description>
+      <type>SUCCESS</type>
+      <start>N</start>
+      <repeat>N</repeat>
+      <schedulerType>0</schedulerType>
+      <intervalSeconds>0</intervalSeconds>
+      <intervMinutes>0</intervMinutes>
+      <intervalHours>0</intervalHours>
+      <days>0</days>
+      <weeks>0</weeks>
+      <months>0</months>
+      <weekdays>0</weekdays>
+      <minutes>0</minutes>
+      <hour>0</hour>
+      <parallel>N</parallel>
+    </entry>
+    
+    <entry>
+      <name>Error Handler</name>
+      <description>Gestion des erreurs</description>
+      <type>ERROR</type>
+      <start>N</start>
+      <repeat>N</repeat>
+      <schedulerType>0</schedulerType>
+      <intervalSeconds>0</intervalSeconds>
+      <intervMinutes>0</intervMinutes>
+      <intervalHours>0</intervalHours>
+      <days>0</days>
+      <weeks>0</weeks>
+      <months>0</months>
+      <weekdays>0</weekdays>
+      <minutes>0</minutes>
+      <hour>0</hour>
+      <parallel>N</parallel>
+    </entry>
+  </entries>
+  
+  <hops>
+    <hop>
+      <from>START</from>
+      <to>Sync Transformation</to>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>Y</unconditional>
+    </hop>
+    <hop>
+      <from>Sync Transformation</from>
+      <to>Success</to>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>Sync Transformation</from>
+      <to>Error Handler</to>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+  </hops>
+  
+  <notepads>
+  </notepads>
+</job>
+
+
