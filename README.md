@@ -1,5 +1,13 @@
 # 🔄 Employee Synchronization Application
 
+> **Projet développé par le Groupe 1**  
+> **Membres de l'équipe :**  
+> - COMPAORE Abasse  
+> - SONG-NABA Jérémie  
+> - TIENDREBEOGO Ouseipha
+
+---
+
 Application complète de synchronisation d'employés avec backend Node.js/TypeScript, Pentaho PDI, frontend Vue.js 3 et monitoring Prometheus.
 
 ## 🏗️ Architecture
@@ -30,15 +38,20 @@ Application complète de synchronisation d'employés avec backend Node.js/TypeSc
 ### Prérequis
 - Docker et Docker Compose installés
 
-### Installation
+### 🚀 Lancement du projet
 
-1. Cloner le projet
+Pour démarrer l'application, exécutez la commande suivante à la racine du projet :
+
+```bash
+docker-compose up -d
+```
+
+## ⚙️ Installation et configuration du projet
 ```bash
 git clone <repository-url>
 cd "Projet DCSW"
 ```
 
-2. Démarrer tous les services
 ```bash
 docker-compose up -d
 ```
